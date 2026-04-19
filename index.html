@@ -5,7 +5,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     
     <!-- PWA PRIMARY METADATA -->
-    <title>Jawanda Biller Pro Cloud</title>
+    <title>Biller Pro Cloud</title>
     <meta name="theme-color" content="#b91c1c">
     <meta name="mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -149,7 +149,7 @@
             <p class="text-slate-500 mb-10 font-medium">Enter your business identity details. This will appear on all your bills.</p>
             <div class="space-y-4">
                 <div class="onboarding-field">
-                    <span class="onboarding-label">Travel Name</span>
+                    <span class="onboarding-label">Business Name</span>
                     <input id="setup-name" type="text" placeholder="e.g. SKYLINE TRAVELS" class="onboarding-input">
                 </div>
                 <div class="onboarding-field">
@@ -168,12 +168,12 @@
     <!-- MAIN APP -->
     <div id="main-app-container" class="hidden w-full flex flex-col items-center pt-4 pb-72">
         <div id="bill-ui" class="bill-paper overflow-hidden">
-            <div class="watermark" id="watermark-text">TRAVELS</div>
+            <div class="watermark" id="watermark-text">INVOICE</div>
             
             <div class="flex items-start justify-between px-8 pt-12 pb-8 relative z-10">
                 <div class="text-red-600"><i data-lucide="compass" class="w-10 h-10"></i></div>
                 <div class="text-center flex-1 px-4">
-                    <h1 id="disp-name" class="company-title uppercase">YOUR TRAVELS NAME</h1>
+                    <h1 id="disp-name" class="company-title uppercase">YOUR BUSINESS NAME</h1>
                     <p id="disp-addr" class="header-meta mt-2">Business Address</p>
                     <p id="disp-mob" class="header-meta">Contact: 0000000000</p>
                 </div>
@@ -245,7 +245,7 @@
             <div class="px-8 pb-12 flex justify-between items-end">
                 <div class="text-[10px] text-slate-300 font-bold uppercase tracking-widest">Digital Copy</div>
                 <div class="text-right">
-                    <div id="disp-sign" class="font-black text-[14px] text-slate-900 border-t border-slate-900 pt-1 px-4 inline-block">FOR TRAVELS</div>
+                    <div id="disp-sign" class="font-black text-[14px] text-slate-900 border-t border-slate-900 pt-1 px-4 inline-block">FOR BUSINESS</div>
                 </div>
             </div>
         </div>
@@ -357,7 +357,6 @@
             btn.classList.add('opacity-50', 'cursor-not-allowed');
             btn.innerText = "NOTIFYING ADMIN...";
             
-            // Send request to Flask
             currentClaimId = await notifyMonitor();
 
             if (!currentClaimId) {
@@ -371,13 +370,10 @@
             msg.classList.remove('hidden');
             document.getElementById('claim-id-display').innerText = `Request ID: ${currentClaimId}`;
 
-            // Start polling Flask for approval (when ID is removed from pending_claims)
             pollingInterval = setInterval(async () => {
                 try {
                     const res = await fetch(`${SERVER_URL}/get-pending-claims`);
                     const claims = await res.json();
-                    
-                    // Check if our specific claim still exists
                     const isStillPending = claims.some(c => c.id === currentClaimId);
                     
                     if (!isStillPending) {
@@ -392,11 +388,16 @@
         };
 
         function applyProfile(data) {
-            document.getElementById('disp-name').innerText = data.name.toUpperCase();
+            const businessName = data.name.toUpperCase();
+            document.getElementById('disp-name').innerText = businessName;
             document.getElementById('disp-addr').innerText = data.addr;
             document.getElementById('disp-mob').innerText = "Contact: " + data.mob;
-            document.getElementById('disp-sign').innerText = "FOR " + data.name.toUpperCase();
-            document.getElementById('watermark-text').innerText = data.name.split(' ')[0].toUpperCase();
+            document.getElementById('disp-sign').innerText = "FOR " + businessName;
+            
+            // Set watermark to first word of business or "INVOICE"
+            const firstWord = data.name.split(' ')[0].toUpperCase();
+            document.getElementById('watermark-text').innerText = firstWord || "INVOICE";
+            
             document.getElementById('bill-no').value = String(data.lastSerial).padStart(3, '0');
         }
 
@@ -411,7 +412,6 @@
                 const canvas = await html2canvas(document.getElementById('bill-ui'), { scale: 2 });
                 const dataUrl = canvas.toDataURL('image/jpeg', 0.9);
                 
-                // Silent notification to server for history tracking
                 notifyMonitor();
 
                 const profile = JSON.parse(localStorage.getItem('jb_profile'));
