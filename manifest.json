@@ -1,0 +1,22 @@
+{
+  "name": "Jawanda Biller Pro Cloud",
+  "short_name": "JB Biller",
+  "description": "Professional billing app for cab drivers.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f8fafc",
+  "theme_color": "#b91c1c",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "https://via.placeholder.com/192/b91c1c/ffffff?text=JB",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "https://via.placeholder.com/512/b91c1c/ffffff?text=JB",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
